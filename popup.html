@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>peel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ebebe6;
+      --card: #ffffff;
+      --card-dark: #0a0a0a;
+      --border: rgba(0, 0, 0, 0.06);
+      --text: #0a0a0a;
+      --muted: #737370;
+      --accent: #f03e22;
+      --badge-bg: #f1f1ed;
+      --badge-ver: #0a0a0a;
+      --badge-ver-text: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 400px;
+      max-height: 560px;
+      overflow-y: auto;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      padding: 14px 14px 10px;
+      background: var(--card-dark);
+      color: #ffffff;
+      border-radius: 0 0 22px 22px;
+      z-index: 2;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #ffffff;
+    }
+    .count {
+      font-size: 11px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .host {
+      color: #a3a39e;
+      font-size: 11px;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .filter {
+      margin-top: 10px;
+      width: 100%;
+      background: #1a1a1a;
+      color: #ffffff;
+      border: 1px solid #2c2c2c;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      outline: none;
+    }
+    .filter::placeholder { color: #7a7a75; }
+    .filter:focus { border-color: var(--accent); }
+    button {
+      background: #1e1e1e;
+      color: #ffffff;
+      border: 1px solid #303030;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); color: #ffffff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    main { padding: 12px 14px 16px; }
+    main button {
+      background: var(--card-dark);
+      color: #ffffff;
+      border: none;
+    }
+    main button:hover { background: var(--accent); }
+    main .filter {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    .group { margin-bottom: 14px; }
+    .group-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 4px 6px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .name { font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .src { font-size: 10px; color: var(--muted); margin-left: 6px; font-weight: 500; }
+    .ver {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .ver.unknown {
+      background: var(--badge-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .empty { color: var(--muted); padding: 24px 0; text-align: center; font-weight: 500; }
+    .note {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding-top: 10px;
+      margin-top: 12px;
+    }
+    .banner {
+      background: var(--card-dark);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 10px 13px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--accent);
+    }
+    .audit-item {
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid #f03e22;
+      border-radius: 16px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .audit-item.high {
+      background: var(--card-dark);
+      color: #ffffff;
+      border-color: var(--card-dark);
+      border-left: 4px solid var(--accent);
+    }
+    .audit-item.high .audit-desc { color: #b5b5b0; }
+    .audit-item.pass { border-left-color: #0a0a0a; }
+    .audit-title { font-weight: 700; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .audit-title > span:first-child { min-width: 0; overflow-wrap: anywhere; flex: 1; }
+    .audit-title > div { flex-shrink: 0; }
+    .audit-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .sev {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .sev.pass { background: #0a0a0a; color: #ffffff; }
+    .cve-link { color: #ff6b52; text-decoration: none; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; }
+    .cve-link:hover { text-decoration: underline; }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-top: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar { height: 0; }
+    .tab {
+      flex: 0 0 auto;
+      text-align: center;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #1a1a1a;
+      color: #b5b5b0;
+      border: none;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div>
+        <div class="title">peel <span class="count" id="count">0</span></div>
+        <div class="host" id="host">Scanning...</div>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+        <button id="popBtn" title="Pop out into a draggable, resizable window">↗</button>
+        <button id="exifBtn" title="Toggle EXIF metadata tooltip on image hover">EXIF: OFF</button>
+        <button id="aiBtn" title="Copy token-lean Markdown summary for AI agents">AI</button>
+        <button id="seedBtn" title="Copy Playwright/API smoke-test seed JSON">Seed</button>
+        <button id="reportBtn" title="Download full Markdown report">Report</button>
+        <button id="copyBtn" title="Copy results as JSON">JSON</button>
+      </div>
+    </div>
+    <input class="filter" id="filter" type="search" placeholder="Filter technologies..." />
+    <div class="tabs">
+      <button class="tab active" data-tab="stack">Stack</button>
+      <button class="tab" data-tab="infra">Infra</button>
+      <button class="tab" data-tab="recon">Assets</button>
+      <button class="tab" data-tab="cookies">Cookies</button>
+      <button class="tab" data-tab="storage">Storage</button>
+      <button class="tab" data-tab="tools">Tools</button>
+      <button class="tab" data-tab="qa">QA</button>
+      <button class="tab" data-tab="audit">Audit <span id="auditCount"></span></button>
+      <button class="tab" data-tab="cves">CVEs <span id="cveCount"></span></button>
+    </div>
+  </header>
+  <main id="content">
+    <div class="empty">Inspecting page...</div>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
